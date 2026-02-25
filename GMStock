@@ -1,0 +1,179 @@
+#include <iostream>
+#include <fstream>
+#include <cstring>
+using namespace std;
+
+ifstream f("jocuri.in");
+ofstream g("rezultate.out");
+
+struct joc
+{
+    char nume[50];
+    char platforma[30];
+    int pret;
+    int stoc;
+    char gen[30];
+} j[200];
+
+int n = 0;
+
+
+void citire()
+{
+    if(!f)
+    {
+        cout<<"Nu s-a deschis jocuri.in\n";
+        return;
+    }
+
+    f >> n;
+    for(int i=1;i<=n;i++)
+        f >> j[i].nume >> j[i].platforma >> j[i].pret >> j[i].stoc >> j[i].gen;
+
+    cout<<"S-au citit "<<n<<" jocuri\n";
+}
+
+
+void afisare()
+{
+    if(n==0)
+    {
+        cout<<"Nu exista jocuri citite!\n";
+        return;
+    }
+
+    cout<<"\nLista jocurilor:\n";
+    g<<"\nLista jocurilor:\n";
+
+    cout<<"Nume\tPlatforma\tPret\tStoc\tGen\n";
+    g<<"Nume\tPlatforma\tPret\tStoc\tGen\n";
+
+    for(int i=1;i<=n;i++)
+    {
+        cout<<j[i].nume<<"\t"<<j[i].platforma<<"\t"
+            <<j[i].pret<<"\t"<<j[i].stoc<<"\t"<<j[i].gen<<"\n";
+
+        g<<j[i].nume<<"\t"<<j[i].platforma<<"\t"
+         <<j[i].pret<<"\t"<<j[i].stoc<<"\t"<<j[i].gen<<"\n";
+    }
+}
+
+void dupaGen()
+{
+    char x[30];
+    cout<<"Genul cautat: ";
+    cin>>x;
+
+    for(int i=1;i<=n;i++)
+        if(strcmp(j[i].gen,x)==0)
+            cout<<j[i].nume<<" "<<j[i].platforma<<" "<<j[i].pret<<"\n";
+}
+
+
+void sortare()
+{
+    for(int i=1;i<n;i++)
+        for(int k=i+1;k<=n;k++)
+            if(strcmp(j[i].platforma,j[k].platforma)>0 ||
+              (strcmp(j[i].platforma,j[k].platforma)==0 && j[i].pret<j[k].pret))
+                swap(j[i],j[k]);
+
+    cout<<"Sortare facuta\n";
+}
+
+
+void stergeFaraStoc()
+{
+    for(int i=1;i<=n;i++)
+        if(j[i].stoc==0)
+        {
+            for(int k=i;k<n;k++)
+                j[k]=j[k+1];
+            n--;
+            i--;
+        }
+
+    cout<<"Jocurile fara stoc au fost sterse\n";
+}
+
+
+void adauga()
+{
+    n++;
+    cout<<"Introdu: Nume Platforma Pret Stoc Gen\n";
+    cin>>j[n].nume>>j[n].platforma>>j[n].pret>>j[n].stoc>>j[n].gen;
+}
+
+
+void celMaiIeftin()
+{
+    for(int i=1;i<=n;i++)
+    {
+        int ok=1;
+        for(int k=1;k<i;k++)
+            if(strcmp(j[i].platforma,j[k].platforma)==0)
+                ok=0;
+
+        if(ok)
+        {
+            int minp=999999, poz=0;
+            for(int k=1;k<=n;k++)
+                if(strcmp(j[i].platforma,j[k].platforma)==0 && j[k].pret<minp)
+                {
+                    minp=j[k].pret;
+                    poz=k;
+                }
+
+            cout<<"Platforma "<<j[poz].platforma
+                <<" -> "<<j[poz].nume
+                <<" "<<j[poz].pret<<"\n";
+        }
+    }
+}
+
+
+void valoareTotala()
+{
+    long long s=0;
+    for(int i=1;i<=n;i++)
+        s += 1LL*j[i].pret*j[i].stoc;
+
+    cout<<"Valoare totala stoc = "<<s<<"\n";
+}
+int main()
+{
+    int op;
+
+    do
+    {
+        cout<<"\n** MENIU MAGAZIN JOCURI **\n";
+        cout<<"1. Citire jocuri\n";
+        cout<<"2. Afisare jocuri\n";
+        cout<<"3. Afisare jocuri dintr-un gen\n";
+        cout<<"4. Sortare jocuri\n";
+        cout<<"5. Stergere jocuri fara stoc\n";
+        cout<<"6. Adauga joc\n";
+        cout<<"7. Cel mai ieftin joc pe platforma\n";
+        cout<<"8. Valoare totala stoc\n";
+        cout<<"9. Realizatori\n";
+        cout<<"10. Iesire\n";
+        cout<<"Alege: ";
+        cin>>op;
+
+        switch(op)
+        {
+            case 1: citire(); break;
+            case 2: if(n==0) cout<<"Nu ai citit datele\n"; else afisare(); break;
+            case 3: dupaGen(); break;
+            case 4: sortare(); break;
+            case 5: stergeFaraStoc(); break;
+            case 6: adauga(); break;
+            case 7: celMaiIeftin(); break;
+            case 8: valoareTotala(); break;
+            case 9: cout<<"Program realizat de ...\n"; break;
+        }
+
+    } while(op!=10);
+
+    return 0;
+}
